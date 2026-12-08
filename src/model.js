@@ -26,11 +26,15 @@ const state = {
   model: "motion",
   plot: "cmd",
   rings: false,
-  guides: true,
+  guides: false,
+  context: false,
+  vectors: false,
+  changes: false,
+  view: "space",
   selected: null,
   zoom: 1,
-  yaw: -0.15,
-  pitch: 0.31,
+  yaw: -0.62,
+  pitch: 0.36,
 };
 let estimated = new Set(),
   projected = [],
@@ -72,11 +76,11 @@ function schedule() {
   requestAnimationFrame(() => {
     scheduled = false;
     drawSky();
-    drawChart();
+    if (!$("#measurements").hidden) drawChart();
   });
 }
 function cameraHome() {
-  Object.assign(state, { yaw: -0.15, pitch: 0.31, zoom: 1 });
+  Object.assign(state, { yaw: -0.62, pitch: 0.36, zoom: 1 });
   schedule();
 }
 function zoom(factor) {
@@ -96,6 +100,14 @@ function pick(points, x, y, max = 13) {
   return nearest;
 }
 function stepSource(delta) {
-  const n = field().stars.length;
-  selectSource(((state.selected ?? (delta > 0 ? -1 : 0)) + delta + n) % n);
+  const available =
+    document.activeElement === $("#plot") ? chartPoints : projected;
+  if (!available.length) return;
+  const ids = available.map((p) => p.i).sort((a, b) => a - b);
+  const index = ids.indexOf(state.selected);
+  selectSource(
+    ids[
+      ((index < 0 && delta < 0 ? 0 : index) + delta + ids.length) % ids.length
+    ],
+  );
 }

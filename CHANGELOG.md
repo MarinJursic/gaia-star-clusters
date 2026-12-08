@@ -1,11 +1,17 @@
 # Changelog
 
+## 2.1.0 · 8 December 2026
+
+- Open directly on the predicted members. Orbit the cluster or follow the same stars into the proper-motion plane.
+- Inspect catalogue outlines, model disagreements and tangential motion vectors on demand.
+- Added a silent film captured from the viewer and simplified the README results.
+
 ## 2.0.0 · 8 December 2026
 
 - Added ten derived DR3 covariance samples, including six evaluation fields specified in a protocol commit before acquisition and scoring.
 - Implemented extreme-deconvolution EM with a matched zero-error control, two density-clustering baselines and two published reference catalogues.
 - Added per-star model probabilities, a two-reference benchmark view, independent posterior reconstruction tests and a reproducible research figure.
-- Released the [research brief](outputs/Research-brief.md), [mathematical methods](research/methods.md), [evaluation table](research/release-metrics.csv) and [offline viewer](outputs/Star-Cluster-Explorer.html).
+- Released the [research brief](outputs/Research-brief.md), [mathematical methods](research/methods.md), evaluation table and [offline viewer](outputs/Star-Cluster-Explorer.html).
 
 ## 1.0.0 · 8 December 2026
 

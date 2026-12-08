@@ -1,40 +1,69 @@
-# Star Cluster Explorer
+# Gaia star clusters
 
-Orbit four nearby Gaia DR3 star fields and inspect how a star's position, proper motion and measurement errors affect estimated cluster membership. The offline viewer links each selected star to its catalogue identity, photometry, motion and model result.
+Which stars belong together? This viewer starts with the stars a model assigns to the Pleiades. Drag to turn the cluster, then switch to **Proper motion** to see how those same stars move across the sky.
 
-[Download the v2.0.0 viewer](https://github.com/MarinJursic/gaia-star-clusters/releases/download/v2.0.0/Star-Cluster-Explorer.html) · [Download the two-page brief](outputs/Research-brief.pdf) · [Read the full results](outputs/Research-brief.md) · [Inspect the equations](research/methods.md) · [Reproduce the results](#reproduce-the-analysis)
+[![A twelve-second recording of the Pleiades rotating, revealing motion vectors and moving into the proper-motion plane](outputs/Cluster-motion.webp)](https://github.com/MarinJursic/gaia-star-clusters/blob/v2.1.0/outputs/Cluster-motion.mp4)
 
-**Research finding.** Across six new fields (14,224 stars), adding measurement covariance changed mean F1 from **0.9716 to 0.9671** against Alfonso et al. and from **0.8882 to 0.8906** against Hunt & Reffert. The zero-error control shares the same features, initialization and threshold. Both references use Gaia. [Frozen protocol](research/protocol.md) · [All 48 comparisons](research/release-metrics.csv)
+[Download the offline viewer](https://github.com/MarinJursic/gaia-star-clusters/releases/download/v2.1.0/Star-Cluster-Explorer.html) · [Download the silent film](https://github.com/MarinJursic/gaia-star-clusters/releases/download/v2.1.0/Cluster-motion.mp4)
 
-![Pleiades in the Gaia DR3 viewer](outputs/01-Pleiades.png)
+Choose a cluster by its name in the upper left. Switch between **Position** and **Position + motion** to compare the predictions. Click a star to see its Gaia ID. **Measurements** lets you isolate the stars the models disagree on, overlay catalogue members or open a colour–magnitude plot. The viewer includes 5,257 stars across the Pleiades, Praesepe, Blanco 1 and IC 2602.
 
-## Open the viewer
+## What the results show
 
-Download [the standalone HTML](outputs/Star-Cluster-Explorer.html) using GitHub’s **Download raw file** control and open it in a browser. All four fields, model results, scripts and fonts are embedded. The viewer works offline.
+**Motion helped separate cluster members from nearby stars.** In the Pleiades, the position-only model recovered 723 of the 770 stars listed by Alfonso and colleagues. Adding motion recovered 758 and cut the number of unlisted estimates from 121 to 59.
 
-To serve a checkout locally, use Node 22 or later. These two commands use built-in Node modules.
+| Held-out cluster | Listed members in the sample | Recovered using position | Recovered using position + motion | Unlisted estimates, before → after |
+|---|---:|---:|---:|---:|
+| Pleiades | 770 | 723 | 758 | 121 → 59 |
+| IC 2602 | 263 | 230 | 256 | 80 → 12 |
+
+Praesepe and Blanco 1 were used to choose the model settings. On the two held-out clusters, mean F1 rose from **0.849 to 0.960**. F1 balances how many listed stars a model recovers with how many of its predictions appear in the catalogue. Both models were tuned separately. Keeping the original spatial scale and adding motion gave **0.894**. [Four-field study](outputs/Field-report.md)
+
+**Accounting for each star’s measurement error gave mixed results.** A second experiment used six previously unused fields with 14,224 stars. The two Gaussian mixtures used the same inputs, starting groups and membership threshold. The only difference was whether they used Gaia’s reported measurement errors.
+
+| Model | Mean F1 against Alfonso et al. | Mean F1 against Hunt & Reffert |
+|---|---:|---:|
+| Position only (DBSCAN) | 0.5961 | 0.6568 |
+| Position + motion (DBSCAN) | 0.8666 | **0.8993** |
+| Gaussian mixture, ignoring measurement error | **0.9716** | 0.8882 |
+| Gaussian mixture, including measurement error | 0.9671 | 0.8906 |
+
+The extra error information slightly improved how the mixture ranked stars against both lists. It lowered F1 against one catalogue and raised it against the other. The primary paired difference was −0.0045 F1 (two-sided sign-flip p = 0.125). Both catalogues use Gaia measurements, and an unlisted star can still be a physical member. [Research brief](outputs/Research-brief.md) · [Equations and assumptions](research/methods.md)
+
+## How it works
+
+```text
+Gaia DR3 observations --> Quality cuts --> Stars in each field
+                                                  |
+                 +----------------+---------------+
+                 |                |               |
+             Position       Position + motion   Parallax + motion
+                 |                |               |
+               DBSCAN           DBSCAN       Gaussian mixture
+                 |                |          with / without errors
+                 +----------------+---------------+
+                                  |
+                           Predicted members
+                                  |
+Published member lists ------> Compare ------> Offline viewer
+```
+
+The sky uses inverse-parallax distances in parsecs. Proper motion is measured in milliarcseconds per year. Optional vectors show the tangential displacement implied by 20,000 years of the measured motion. Switching views connects two measurements of the same star. The transition does not represent elapsed time.
+
+## Run locally
+
+Download the HTML above and open it in a browser. Or run the checkout with Node 22 or later:
 
 ```sh
-npm run build
 npm start
 ```
 
-Open [the local viewer](http://127.0.0.1:4178). Set `PORT` to choose another port.
+Open [localhost:4178](http://127.0.0.1:4178). Arrow keys orbit the 3D view, + and − zoom, Home resets and Enter inspects a visible star. Reduced-motion mode switches projections immediately.
 
-- Pick a cluster from the four field thumbnails. Switch **Grouping model** to compare the same stars.
-- **Probabilistic** shows the full-covariance mixture and the selected star’s membership probability. **Research benchmark** in the footer compares six other fields with either published membership list.
-- Drag to rotate. Scroll or use the + and − controls to zoom. The parsec ruler follows the camera. The orbit icon toggles the east–depth plane guides. Zoom leaves stellar glyph sizes fixed.
-- Select a star in either plot. **Catalogued members** toggles published membership rings over the current estimated group. **Inspect a disagreement** cycles through disagreements with that reference.
-- **Experiment → Locate this star** opens a measured Pleiades counterexample. Toggle motion and watch the same source leave the estimated group.
-- Tab reaches all controls. On the sky, arrows rotate, + and − zoom, Home resets and Enter inspects successive sources. On the diagnostic plot, arrows step through sources. Escape clears a selection on either canvas or closes a dialog. There is no automatic orbit.
+<details>
+<summary>Reproduce the analysis, tests and film</summary>
 
-## Original four-field comparison
-
-Separately tuned DBSCAN models achieved mean F1 of **0.849 with position** and **0.960 with position and motion** on the held-out Pleiades and IC 2602 fields. At the same spatial scale, adding motion yielded **0.894**. The comparison measures agreement with an existing astrometric membership study within four filtered cones. Each field’s recovered, extra and missed counts, the source-ID audit, scope and uncertainty are in the [research summary](outputs/Field-report.md).
-
-## Reproduce the analysis
-
-The release includes the derived cone cache, score tables, per-source model assignments, full tuning grid and reference-join audit. Python 3.9–3.12 with the pinned packages is supported by the analysis dependencies. The release was run on Python 3.9.6. A network connection is required to install dependencies or repeat archive acquisition.
+Python 3.9–3.12 can run the analysis from the included data. No archive credentials are needed.
 
 ```sh
 python3 -m venv .venv
@@ -44,62 +73,23 @@ python analysis/experiment.py
 python analysis/benchmark.py
 python analysis/verify_release.py
 npm run build
-```
-
-To reacquire both the original four viewer fields and the ten covariance samples from the public archives, run the following from the repository root. The acquisition uses HTTPS and system curl. It requests a small set of columns and discards the raw responses after deriving the cache. To compare with the frozen release, run it in a clean checkout and inspect the resulting diff.
-
-```sh
-python analysis/acquire.py
-python analysis/acquire_benchmark.py
-python analysis/experiment.py
-python analysis/benchmark.py
-python analysis/verify_release.py
-npm run build
-git diff --stat -- data outputs/Star-Cluster-Explorer.html
-```
-
-The two analysis commands run without network access after dependencies are installed. The verifier reconstructs posteriors in native units independently of the estimator, checks ID uniqueness, and compares all 48 model/reference/field combinations against the frozen CSV. The model stores row-level posterior probabilities for the four interactive fields. For the other six, the input cache and released parameters reconstruct them. Rebuild the figure with `python -m pip install -r analysis/plot-requirements.txt` and `python analysis/plot_benchmark.py`. Generate the two-page PDF with `python analysis/make_brief.py`. Verify downloaded release assets together with `shasum -a 256 -c SHA256SUMS.txt`.
-
-## Verification
-
-```sh
 npm ci
 npm test
-python3 -m unittest discover -s tests -p 'test_*.py'
+python -m unittest discover -s tests -p 'test_*.py'
 npm run test:browser
 ```
 
-Browser tests use local Google Chrome through Playwright Core. Set `CHROME_PATH` to a Chromium executable on systems without the Chrome channel. The browser test builds the HTML, disconnects the test browser from the network and opens the file. It checks all twelve field/model combinations and both benchmark references against the cache, picking, orbit/zoom/reset, keyboard input, linked views, modal focus and responsive widths from 320 to 1440 pixels. Recreate the three product captures with `npm run test:browser -- --capture`.
+To refresh the Gaia and VizieR data, run `python analysis/acquire.py` and `python analysis/acquire_benchmark.py` before the analysis commands. The [frozen protocol](research/protocol.md) specifies the six evaluation fields and the [acquisition manifest](data/benchmark/manifest.json) records the queries and sample sizes.
 
-- [Desktop field](outputs/01-Pleiades.png)
-- [Linked proper-motion inspection](outputs/02-Motion-comparison.png)
-- [Compact layout](outputs/03-Compact.png)
+Browser tests use installed Chrome or the Chromium executable in `CHROME_PATH`. Record the viewer with `npm run record` using FFmpeg with H.264 and animated WebP support on the path (or set `FFMPEG_PATH`). The recording contains only the sky canvas. Regenerate the screenshots with `npm run test:browser -- --capture`.
 
-## Release contents
+</details>
 
-| Review question | Evidence |
-|---|---|
-| What was decided before testing? | [Protocol commit](https://github.com/MarinJursic/gaia-star-clusters/commit/5b2745cc5b9c94c876ed4f2394332bd9d1485306) |
-| What did the models optimize? | [Mathematical methods](research/methods.md), [EM implementation](analysis/deconvolution.py) |
-| Which stars and cuts were used? | [Archive queries, counts, checksums and schemas](data/benchmark/manifest.json) |
-| Which conclusions depend on the catalogue? | [Research brief and failure examples](outputs/Research-brief.md), [paired field and calibration figure](outputs/Benchmark.png) |
-| How can I reproduce or cite it? | [Verification workflow](.github/workflows/verify.yml), [citation](CITATION.cff), [changelog](CHANGELOG.md) |
+## Sources and attribution
 
-## Data and design
+- **Star positions, brightness and motion** come from ESA’s Gaia mission, processed by the Gaia Data Processing and Analysis Consortium (DPAC). Funding for DPAC has been provided by national institutions participating in the Gaia Multilateral Agreement. The derived data, viewer imagery and recording use the archive’s CC BY-NC 3.0 IGO terms. [Gaia Archive](https://gea.esac.esa.int/archive/) · [DR3 release paper](https://doi.org/10.1051/0004-6361/202243940) · [Data terms](https://www.cosmos.esa.int/web/gaia-users/license)
+- **Published memberships** come from Alfonso, García-Varela & Vieira (2024) and Hunt & Reffert (2024), via CDS/VizieR. The cache keeps derived membership flags and exact Gaia DR3 source IDs. [Alfonso paper](https://doi.org/10.1051/0004-6361/202450901) · [Alfonso catalogue](https://doi.org/10.26093/cds/vizier.36890018) · [Hunt & Reffert catalogue](https://doi.org/10.26093/cds/vizier.36860042) · [CDS terms](https://cds.unistra.fr/legals/)
+- **The measurement-error model** follows the extreme-deconvolution method of Bovy, Hogg & Roweis. [Method paper](https://arxiv.org/abs/0905.2979)
+- **Design** draws on Cortex’s single subject and edge controls, the sequencing of Atlas by Vaonis and the point symbols in Josh Lewis’s Star Charts. The sky and film are drawn from the measured stars. [Cortex](https://cortex-next.vercel.app/) · [Atlas by Vaonis](https://www.awwwards.com/sites/atlas-by-vaonis) · [Star Charts](https://dribbble.com/shots/3739800-Star-Charts)
 
-- `analysis/fields.json` fixes the four centres, nominal corrected catalogue parallaxes and evaluation split. `analysis/acquire.py` contains both public endpoints, the exact query construction, the join tolerances and the coordinate transform.
-- `data/sample.json` is the derived input. Its column list gives row order. Positions and distance error are in pc, proper motions are in mas/yr, G and BP − RP are in magnitudes, and the final flag is the matched published membership. Primary source IDs are strings.
-- `data/acquisition.json` records each exact ADQL query, counts, ordered source-ID digest and ID repair evidence. Each repair row contains primary ID, published ID, sky separation in arcseconds, maximum component proper-motion difference in mas/yr and parallax difference in mas.
-- `data/results.json` records the SHA-256 of the entire input cache, selected scales, all training trials, held-out macro F1 and all per-field scores. The estimated-group indices point into the corresponding source-ID-sorted field rows. The fit uses the rounded cache directly.
-- `src/` contains the accessible UI, Canvas 2D orthographic 3D renderer, diagnostic plot and original styling. The opening camera is oblique to the local Gaia coordinate frame. Every stellar mark and thumbnail comes from this cache. The luminous sky ground and coordinate guides are illustrative rendering layers.
-- The large uninterrupted view and user-controlled camera draw on [ETH Zürich Space](https://www.awwwards.com/sites/eth-zurich-space) and [Incredible Space](https://www.awwwards.com/sites/incredible-space). Cool-toned point symbols and fine coordinate lines draw on [Star Charts](https://dribbble.com/shots/3739800-Star-Charts) and the monochrome [Northern Sky print](https://dribbble.com/shots/371290-Starmap-Map-I-The-Northern-Sky-Preview). The compact field selector and adjacent evidence panel adapt the editorial navigation of the [Space Education Dashboard](https://dribbble.com/shots/27419729-Space-Education-Dashboard-UI-Design-for-Solar-System-Explorer). No reference artwork is bundled.
-
-## Attribution and reuse
-
-This work has made use of data from the European Space Agency mission Gaia, processed by the Gaia Data Processing and Analysis Consortium. Funding for DPAC has been provided by national institutions, in particular the institutions participating in the Gaia Multilateral Agreement. The derived Gaia data, embedded demo data and screenshots use the ESA archive’s **CC BY-NC 3.0 IGO** terms for this non-commercial research demonstration. The processing and rendering are this project’s own. [Gaia credits](https://www.cosmos.esa.int/web/gaia-users/credits) · [Gaia data licence](https://www.cosmos.esa.int/web/gaia-users/license) · [Licence text](https://creativecommons.org/licenses/by-nc/3.0/igo/) · [Gaia mission paper](https://doi.org/10.1051/0004-6361/201629272) · [DR3 release paper](https://doi.org/10.1051/0004-6361/202243940)
-
-Reference membership and centres derive from J. Alfonso, A. García-Varela and K. Vieira (2024), *Exploring Galactic open clusters with Gaia. I. An examination in the first kiloparsec*, A&A 689, A18. The article is CC BY 4.0. Its electronic catalogue, CDS/VizieR J/A+A/689/A18, points to CDS usage terms. The cache carries derived flags and matching evidence for the selected Gaia cones. Cite the authors and CDS/VizieR when reusing them. [Article](https://doi.org/10.1051/0004-6361/202450901) · [Catalogue DOI](https://doi.org/10.26093/cds/vizier.36890018) · [CDS terms](https://cds.unistra.fr/legals/) · [Article licence](https://creativecommons.org/licenses/by/4.0/)
-
-The secondary membership flags derive from E. L. Hunt and S. Reffert (2024), A&A 686, A42, CDS/VizieR J/A+A/686/A42. The cache supplies derived binary labels within sampled cones. Credit both authors, CDS/VizieR and Gaia when using these comparisons. [Catalogue and terms](https://doi.org/10.26093/cds/vizier.36860042)
-
-DM Sans and Instrument Serif (Fontsource packages 5.3.1), and IBM Plex Mono (5.3.2), are bundled as unmodified Latin regular WOFF2 subsets under SIL OFL 1.1. Full notices are in [assets/fonts](assets/fonts) and embedded in the standalone file. The original interface, camera, guides, icons and star rendering are project source. No separate open-source licence has been granted for the original code.
+Bundled fonts carry the SIL Open Font License. Original project code has no separate open-source licence. [Font notices](assets/fonts)

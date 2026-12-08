@@ -68,17 +68,30 @@ try {
   await page.goto(standaloneURL);
   await page.evaluate(() => document.fonts.ready);
   await waitPaint();
+  const sheet = element("measurements");
+  async function openSheet() {
+    if (!(await sheet.isVisible())) await element("inspect").click();
+  }
+  async function closeSheet() {
+    if (await sheet.isVisible()) await element("dismiss").click();
+  }
+  assert.equal(await sheet.isVisible(), false);
   assert.equal(await element("field-title").innerText(), "Pleiades");
+  assert.match(
+    await element("field-meta").innerText(),
+    /817 predicted members/,
+  );
   assert.ok(
     await page.evaluate(() =>
       [...document.fonts].every((font) => font.status === "loaded"),
     ),
   );
   await capture("01-Pleiades");
-  for (const [idx, f] of fields.entries()) {
-    await button("Select " + f.name).click();
+  await openSheet();
+  for (const f of fields) {
+    await element("fields").selectOption(f.key);
     for (const mode of ["position", "motion", "xd"]) {
-      await page.locator('[data-model="' + mode + '"]').click();
+      await page.locator(`[data-model="${mode}"]`).click();
       const m = (
         mode === "xd" ? posteriorFits[f.key] : results.fields[f.key][mode]
       ).metrics;
@@ -89,6 +102,10 @@ try {
       );
       assert.equal(await element("extra").innerText(), String(m.extra));
       assert.equal(await element("missed").innerText(), String(m.missed));
+      assert.match(
+        await element("field-meta").innerText(),
+        new RegExp(m.estimated + " predicted members"),
+      );
       assert.equal(
         await element("split").innerText(),
         mode === "xd"
@@ -98,45 +115,36 @@ try {
             : "Held-out field",
       );
     }
-    assert.equal(
-      await page.locator(".field-choice").nth(idx).getAttribute("aria-pressed"),
-      "true",
-    );
   }
   await element("ambiguity").click();
   assert.match(
     await element("source-membership").innerText(),
     /Model probability/,
   );
+  assert.equal(await sheet.isVisible(), false);
+  await openSheet();
   await element("benchmark-link").click();
   for (const ref of ["alfonso", "huntReffert"]) {
     await element("reference-choice").selectOption(ref);
     const rows = page.locator("#benchmark-detail tbody tr");
     assert.equal(await rows.count(), 6);
-    const first = benchmark.fields.ic2391.scores[ref];
     assert.equal(
       await rows.first().locator("td").nth(2).innerText(),
-      first.xd.f1.toFixed(3),
+      benchmark.fields.ic2391.scores[ref].xd.f1.toFixed(3),
     );
   }
   await page.keyboard.press("Escape");
+  assert.equal(await sheet.isVisible(), true);
+  await element("fields").selectOption("pleiades");
   await page.locator('[data-model="motion"]').click();
-  await button("Select Pleiades").click();
+  await closeSheet();
   await waitPaint();
   const original = await imageHash(),
     box = await element("sky").boundingBox();
-  await page.mouse.move(box.x + box.width * 0.55, box.y + box.height * 0.52);
+  await page.mouse.move(box.width * 0.51, box.height * 0.52);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.59, box.y + box.height * 0.55, {
-    steps: 5,
-  });
+  await page.mouse.move(box.width * 0.61, box.height * 0.56, { steps: 5 });
   await page.mouse.up();
-  await waitPaint();
-  assert.notEqual(await imageHash(), original);
-  await button("Reset camera").click();
-  await waitPaint();
-  assert.equal(await imageHash(), original);
-  await button("Zoom in").click();
   await waitPaint();
   assert.notEqual(await imageHash(), original);
   await element("sky").focus();
@@ -146,27 +154,40 @@ try {
   await page.keyboard.press("ArrowRight");
   await waitPaint();
   assert.notEqual(await imageHash(), original);
+  await page.keyboard.press("Home");
   await page.keyboard.press("Enter");
-  assert.equal(await element("source-pop").isVisible(), true);
+  assert.match(
+    await element("source-membership").innerText(),
+    /In estimated group/,
+  );
   await page.keyboard.press("Escape");
   assert.equal(await element("source-pop").isVisible(), false);
-  await page.keyboard.press("Home");
-  await waitPaint();
+  await openSheet();
+  for (const control of ["context", "rings", "changes", "vectors"]) {
+    await element(control).check();
+    await waitPaint();
+    assert.notEqual(await imageHash(), original);
+    if (control === "changes") {
+      assert.match(await element("field-meta").innerText(), /105 changes/);
+      assert.equal(await element("context").isDisabled(), true);
+    }
+    await element(control).uncheck();
+    await waitPaint();
+    assert.equal(await imageHash(), original);
+  }
   await button("Coordinate guides").click();
   await waitPaint();
   assert.notEqual(await imageHash(), original);
   await button("Coordinate guides").click();
-  await element("rings").click();
-  assert.equal(await element("rings").getAttribute("aria-pressed"), "true");
-  await element("rings").click();
-  await button("Inspect a disagreement").click();
-  assert.equal(await element("source-pop").isVisible(), true);
-  const a = await element("source-id").innerText();
-  await button("Inspect a disagreement").click();
-  assert.notEqual(await element("source-id").innerText(), a);
-  await button("Experiment").click();
-  assert.equal(await page.getByRole("dialog").isVisible(), true);
-  await button("Locate this star ↗").click();
+  await element("zoom-in").click();
+  await waitPaint();
+  assert.notEqual(await imageHash(), original);
+  await element("reset").click();
+  await waitPaint();
+  assert.equal(await imageHash(), original);
+  await element("notes").click();
+  await element("locate-example").click();
+  assert.equal(await sheet.isVisible(), false);
   assert.match(await element("source-id").innerText(), /65242412949567488/);
   assert.match(
     await element("source-membership").innerText(),
@@ -177,36 +198,58 @@ try {
     await element("source-membership").innerText(),
     /Outside estimated group/,
   );
-  await capture("02-Motion-comparison");
-  // Exercise an actual plotted star in sky coordinates, with the reset camera.
-  await button("Clear selected source").click();
-  await waitPaint();
-  const target = fields[0].stars.find((r) => r[0] === "65242412949567488");
-  const [sx, sy, sz] = target.slice(1, 4),
-    yaw = -0.15,
-    pitch = 0.31;
-  const aa = Math.cos(yaw) * sx + Math.sin(yaw) * sz,
-    bb =
-      Math.cos(pitch) * sy -
-      Math.sin(pitch) * (-Math.sin(yaw) * sx + Math.cos(yaw) * sz);
-  const scale =
-    Math.min(box.width * 0.32, box.height * 0.34) /
-    ((1000 / fields[0].plx) * Math.tan((2 * Math.PI) / 180));
-  await page.mouse.click(
-    box.x + box.width * 0.545 + (aa * 0.98877 + bb * 0.14944) * scale,
-    box.y + box.height * 0.52 - (bb * 0.98877 - aa * 0.14944) * scale,
-  );
-  assert.equal(await element("source-id").innerText(), "DR3 " + target[0]);
+  await openSheet();
+  await page.locator('[data-plot="pm"]').click();
   await element("plot").focus();
   await page.keyboard.press("ArrowRight");
-  assert.notEqual(await element("source-id").innerText(), "DR3 " + target[0]);
-  await button("Chart definitions").click();
+  assert.doesNotMatch(
+    await element("source-id").innerText(),
+    /65242412949567488/,
+  );
+  await element("plot-info").click();
   await page.keyboard.press("Escape");
   assert.ok(
-    await button("Chart definitions").evaluate(
-      (el) => document.activeElement === el,
-    ),
+    await element("plot-info").evaluate((el) => document.activeElement === el),
   );
+  await closeSheet();
+  await element("clear").click();
+  await openSheet();
+  await element("vectors").check();
+  await closeSheet();
+  await waitPaint();
+  await capture("02-Motion-comparison");
+  await openSheet();
+  await element("vectors").uncheck();
+  await closeSheet();
+  await page.locator('[data-view="motion"]').click();
+  await waitPaint();
+  assert.match(await element("scale").innerText(), /mas\/yr/);
+  assert.notEqual(await imageHash(), original);
+  await openSheet();
+  assert.equal(await element("vectors").isDisabled(), true);
+  await closeSheet();
+  await page.locator('[data-view="space"]').click();
+  await waitPaint();
+  assert.equal(await imageHash(), original);
+  // Pick a real member using its measured coordinates and the default camera.
+  const picked = results.fields.pleiades.motion.indices
+    .map((i) => fields[0].stars[i])
+    .filter((s) => Math.hypot(...s.slice(1, 4)) < 3)
+    .sort((a, b) => a[6] - b[6])[0];
+  const [x, y, z] = picked.slice(1, 4),
+    ya = -0.62,
+    pi = 0.36;
+  const a = Math.cos(ya) * x + Math.sin(ya) * z,
+    b =
+      Math.cos(pi) * y - Math.sin(pi) * (-Math.sin(ya) * x + Math.cos(ya) * z);
+  const px =
+    Math.min(box.width * 0.37, box.height * 0.34) /
+    ((1000 / fields[0].plx) * Math.tan((2 * Math.PI) / 180));
+  await page.mouse.click(
+    box.width * 0.5 + (a * 0.98877 + b * 0.14944) * px,
+    box.height * 0.5 - (b * 0.98877 - a * 0.14944) * px,
+  );
+  assert.equal(await element("source-id").innerText(), "DR3 " + picked[0]);
   for (const [width, height] of [
     [1280, 800],
     [1024, 768],
@@ -221,23 +264,27 @@ try {
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
-      "layout overflow at " + width,
+      "overflow at " + width,
     );
-    assert.ok((await element("sky").boundingBox()).height > 250);
+    assert.equal(await element("sky").evaluate((c) => c.clientWidth), width);
+    await openSheet();
+    assert.ok(await element("dismiss").isVisible());
+    await closeSheet();
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
   await page.evaluate(() => document.fonts.ready);
   await waitPaint();
-  await capture("03-Compact", true);
-  await button("Select IC 2602").tap();
+  await capture("03-Compact");
+  await element("fields").selectOption("ic2602");
+  await openSheet();
+  await element("ambiguity").tap();
   assert.equal(await element("field-title").innerText(), "IC 2602");
-  await element("ambiguity").click();
   assert.equal(await element("source-pop").isVisible(), true);
   assert.equal(requests.length, 0);
   assert.deepEqual(errors, []);
   console.log(
-    "Passed offline file, twelve metric states, two benchmark references, camera drag/keys/zoom/reset, source picking, catalogue overlays, linked charts, dialogs and six viewport sizes.",
+    "Passed twelve model states, two references, membership filters, proper-motion projection and vectors, linked selection, orbit and six responsive layouts offline.",
   );
 } finally {
   await browser.close();

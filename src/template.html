@@ -1,60 +1,223 @@
 <!doctype html>
 <html lang="en" data-type="software">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090e16"><meta name="page-type" content="software"><meta name="site-kind" content="software">
-  <title>Star Cluster Explorer · Gaia DR3</title>
-  <meta name="description" content="Orbit four nearby star clusters and compare position and proper-motion estimates against published Gaia DR3 memberships.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23090e16'/%3E%3Cpath d='m16 3 2.8 10.2L29 16l-10.2 2.8L16 29l-2.8-10.2L3 16l10.2-2.8z' fill='%239bd1ff'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="src/style.css">
-</head>
-<body>
-  <a class="skip" href="#grouping">Skip to grouping controls</a>
-  <header class="mast">
-    <div class="brand"><svg class="brandmark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="13" stroke="currentColor" stroke-width=".8" stroke-dasharray="14 5"/><path d="M20 1 22.8 16.8 39 20 22.8 23.2 20 39 17.2 23.2 1 20 17.2 16.8Z" fill="currentColor"/><circle cx="20" cy="20" r="2" fill="#14191f"/></svg><span>Star Cluster Explorer</span></div>
-    <nav aria-label="Workspace"><button id="explore" class="nav-active" aria-current="page">Explorer</button><button id="notes">Experiment</button></nav>
-    <a class="release" href="https://gea.esac.esa.int/archive/" target="_blank" rel="noreferrer"><i></i> Gaia DR3 <span aria-hidden="true">↗</span></a>
-  </header>
-  <main>
-    <section class="atlas" aria-label="Cluster explorer">
-      <div class="field-column">
-        <section class="stage" aria-labelledby="field-title">
-          <canvas id="sky" tabindex="0" aria-label="Orbitable 3D field. Arrow keys rotate, plus and minus zoom, Home resets, and Enter selects a source."></canvas>
-          <div class="field-heading" data-enter><div class="eyebrow"><span class="line"></span><span id="constellation"></span> <b>/</b> OPEN CLUSTER</div><h1 id="field-title"></h1><p id="field-meta"></p></div>
-          <div class="view-label"><span data-icon="cube"></span> 3D spatial view</div>
-          <div id="source-pop" hidden><div class="source-top"><span class="eyebrow">SELECTED SOURCE</span><button aria-label="Clear selected source" id="clear" data-icon="close"></button></div><strong id="source-id"></strong><p id="source-values"></p><p id="source-motion"></p><p id="source-membership"></p></div>
-          <div class="sky-tools" aria-label="Camera controls">
-            <button id="zoom-in" data-icon="plus" aria-label="Zoom in" title="Zoom in (+)"></button><button id="zoom-out" data-icon="minus" aria-label="Zoom out" title="Zoom out (−)"></button><button id="reset" data-icon="reset" aria-label="Reset camera" title="Reset camera (Home)"></button>
-            <button id="guides" data-icon="orbit" aria-label="Coordinate guides" aria-pressed="true" title="Show or hide coordinate guides"></button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090b10" />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <title>Gaia star clusters</title>
+    <meta
+      name="description"
+      content="Explore Gaia star clusters in 3D and compare membership predictions."
+    />
+    <meta property="og:title" content="Gaia star clusters" />
+    <meta
+      property="og:description"
+      content="Explore the stars predicted to belong to four nearby clusters."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23090b10'/%3E%3Ccircle cx='11' cy='18' r='3' fill='%23c9deef'/%3E%3Ccircle cx='18' cy='10' r='2' fill='white'/%3E%3Ccircle cx='23' cy='19' r='1.5' fill='%23c9deef'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="src/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#sky">Skip to star field</a>
+    <main>
+      <section class="atlas" aria-labelledby="field-title">
+        <canvas
+          id="sky"
+          tabindex="0"
+          aria-label="Star field. Drag to orbit in 3D. Arrow keys rotate, plus and minus zoom, Home resets and Enter inspects a star."
+        ></canvas>
+        <div class="wrap chrome">
+          <header class="mast">
+            <div class="identity">
+              <p class="archive">Gaia DR3 <span aria-hidden="true">/</span> <label for="fields">Open clusters</label></p>
+              <div class="field-name">
+                <h1 id="field-title" class="sr">Pleiades</h1>
+                <select
+                  id="fields"
+                  aria-label="Choose star cluster"
+                  title="Choose star cluster"
+                ></select>
+                <span class="chevron" aria-hidden="true"></span>
+              </div>
+              <p id="field-meta"></p>
+            </div>
+            <button
+              id="inspect"
+              class="opening"
+              aria-controls="measurements"
+              aria-expanded="false"
+            >
+              <span data-icon="sliders"></span>Measurements
+            </button>
+          </header>
+          <aside id="source-pop" hidden aria-label="Selected star">
+            <button
+              aria-label="Clear selected source"
+              id="clear"
+              class="close-icon"
+              data-icon="close"
+            ></button
+            ><strong id="source-id"></strong>
+            <p id="source-values"></p>
+            <p id="source-motion"></p>
+            <p id="source-membership"></p>
+          </aside>
+          <div class="bottom">
+            <div class="mode-control">
+              <span class="caption" id="grouping">Model</span>
+              <div class="seg" role="group" aria-labelledby="grouping">
+                <button data-model="position" aria-pressed="false">
+                  Position</button
+                ><button data-model="motion" aria-pressed="true">
+                  Position + motion</button
+                ><button data-model="xd" aria-pressed="false">
+                  Probabilistic
+                </button>
+              </div>
+            </div>
+            <div class="view-control">
+              <span class="caption" id="view-label">View</span>
+              <div class="seg" role="group" aria-labelledby="view-label">
+                <button data-view="space" aria-pressed="true">3D space</button
+                ><button data-view="motion" aria-pressed="false">
+                  Proper motion
+                </button>
+              </div>
+            </div>
           </div>
-          <div class="stage-bottom"><div class="orbit-tip"><span data-icon="drag"></span><span>Drag to orbit</span><b>·</b><span>Tap a star to inspect</span></div><span class="scale" id="scale"></span></div>
-        </section>
-        <section class="field-strip" aria-label="Select a cluster"><div class="strip-heading"><h2>Cluster fields</h2><span>2° CONE RADIUS</span></div><div id="fields"></div></section>
+          <div class="sky-notation">
+            <span id="axes-note"></span><span class="scale" id="scale"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+    <aside id="measurements" aria-labelledby="measure-title" hidden>
+      <div class="sheet-head">
+        <h2 id="measure-title">Measurements</h2>
+        <button
+          class="close-icon"
+          id="dismiss"
+          aria-label="Close measurements"
+          data-icon="close"
+        ></button>
       </div>
-      <aside class="inspector" aria-label="Analysis of the selected field">
-        <div class="inspector-title"><span data-icon="sliders"></span><h2>Field analysis</h2></div>
-        <section class="group-block"><h3 id="grouping" tabindex="-1">Grouping model</h3><div class="seg" role="group" aria-labelledby="grouping"><button data-model="position" aria-pressed="false">Position</button><button data-model="motion" aria-pressed="true">Position + motion</button><button data-model="xd" aria-pressed="false" title="Gaussian mixture with per-star measurement covariance">Probabilistic</button></div>
-          <div class="legend"><span><i class="dot est"></i>Estimated group</span><span><i class="dot field"></i>Other source</span><button id="rings" aria-pressed="false" title="Show or hide rings for published members"><i class="dot ring"></i>Catalogued members <span id="rings-state"></span></button></div>
-        </section>
-        <section class="agreement"><h3>Membership agreement <button class="info" id="metric-info" aria-label="How membership agreement is measured" data-icon="info"></button></h3>
-          <div class="scoreline"><span id="score"></span><span class="score-unit">F1 score</span><span class="split" id="split"></span></div>
-          <div class="metric-rows"><div><span>Recovered members</span><strong id="recovered"></strong></div><div><span>Extra estimates</span><strong id="extra"></strong></div><div><span>Missed members</span><strong id="missed"></strong></div></div>
-          <button id="ambiguity" class="text-btn">Inspect a disagreement <span aria-hidden="true">↗</span></button>
-        </section>
-        <section class="diag"><div class="diag-heading"><h3 id="diag-title">Diagnostic plot</h3><button class="info" id="plot-info" aria-label="Chart definitions" data-icon="info"></button></div>
-          <div class="tabs" role="group" aria-label="Diagnostic view"><button data-plot="cmd" aria-pressed="true">Colour–magnitude</button><button data-plot="pm" aria-pressed="false">Proper motion</button></div>
-          <canvas id="plot" tabindex="0" aria-label="Diagnostic scatter plot. Click a star or press Enter to inspect a source."></canvas><p id="plot-range"></p>
-        </section>
-      </aside>
-    </section>
-  </main>
-  <footer><span><i class="status-point"></i> ESA / Gaia / DPAC</span><button id="benchmark-link">Research benchmark ↗</button><button id="credits">Data &amp; credits <span aria-hidden="true">↗</span></button></footer>
-  <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-top"><span class="eyebrow">STAR CLUSTER EXPLORER</span><button id="close" aria-label="Close dialog" data-icon="close"></button></div><div id="dialog-body"></div></dialog>
-  <div id="announcement" role="status" class="sr"></div>
-  <noscript>This interactive atlas requires JavaScript. The experiment is documented in the project README.</noscript>
-  <script type="application/json" id="observations"></script>
-  <script type="application/json" id="experiment"></script>
-  <script type="application/json" id="posteriors"></script>
-  <script type="application/json" id="benchmark-scores"></script>
-  <!-- viewer scripts -->
-</body></html>
+      <div class="sheet-content">
+        <div class="toggles">
+          <label><input id="context" type="checkbox" />Show other stars</label
+          ><label
+            ><input id="vectors" type="checkbox" />Show motion vectors
+            <small>20,000 yr</small></label
+          ><label
+            ><input id="rings" type="checkbox" />Outline catalogue
+            members</label
+          ><label
+            ><input id="changes" type="checkbox" />Isolate model changes</label
+          >
+        </div>
+        <p class="fine" id="changes-note" hidden></p>
+        <div class="plot-head">
+          <div class="seg" role="group" aria-label="Diagnostic plot">
+            <button data-plot="cmd">Colour–magnitude</button
+            ><button data-plot="pm">Proper motion</button>
+          </div>
+          <button
+            class="close-icon"
+            id="plot-info"
+            aria-label="Chart definitions"
+            data-icon="info"
+          ></button>
+        </div>
+        <canvas
+          id="plot"
+          tabindex="0"
+          aria-label="Diagnostic scatter plot"
+        ></canvas>
+        <p class="fine" id="plot-range"></p>
+        <div class="section-head">
+          <h3>Catalogue agreement</h3>
+          <button
+            class="close-icon"
+            id="metric-info"
+            aria-label="How membership agreement is measured"
+            data-icon="info"
+          ></button>
+        </div>
+        <dl class="facts">
+          <div>
+            <dt>F1 score</dt>
+            <dd id="score"></dd>
+          </div>
+          <div>
+            <dt>Recovered / listed</dt>
+            <dd id="recovered"></dd>
+          </div>
+          <div>
+            <dt>Unlisted estimates</dt>
+            <dd id="extra"></dd>
+          </div>
+          <div>
+            <dt>Missed members</dt>
+            <dd id="missed"></dd>
+          </div>
+        </dl>
+        <p id="split" class="fine"></p>
+        <button id="ambiguity" class="text-btn">
+          Inspect a disagreement ↗
+        </button>
+        <div class="camera">
+          <button
+            id="zoom-in"
+            aria-label="Zoom in"
+            title="Zoom in"
+            data-icon="plus"
+          ></button
+          ><button
+            id="zoom-out"
+            aria-label="Zoom out"
+            title="Zoom out"
+            data-icon="minus"
+          ></button
+          ><button
+            id="reset"
+            aria-label="Reset camera"
+            title="Reset camera"
+            data-icon="reset"
+          ></button
+          ><button
+            id="guides"
+            aria-label="Coordinate guides"
+            title="Coordinate guides"
+            aria-pressed="false"
+            data-icon="orbit"
+          ></button>
+        </div>
+        <div class="sources">
+          <button id="notes">Experiment</button
+          ><button id="benchmark-link">Benchmark</button
+          ><button id="credits">Sources</button>
+        </div>
+      </div>
+    </aside>
+    <dialog id="dialog" aria-labelledby="dialog-title">
+      <button
+        id="close"
+        class="close-icon"
+        aria-label="Close dialog"
+        data-icon="close"
+      ></button>
+      <div id="dialog-body"></div>
+    </dialog>
+    <div id="announcement" role="status" class="sr"></div>
+    <noscript>Enable JavaScript to orbit these Gaia stars.</noscript>
+    <script type="application/json" id="observations"></script>
+    <script type="application/json" id="experiment"></script>
+    <script type="application/json" id="posteriors"></script>
+    <script type="application/json" id="benchmark-scores"></script>
+    <!-- viewer scripts -->
+  </body>
+</html>

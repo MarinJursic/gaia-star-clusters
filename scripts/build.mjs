@@ -16,7 +16,7 @@ for (const match of Array.from(
   );
 }
 html = html.replace(
-  '<link rel="stylesheet" href="src/style.css">',
+  /<link rel="stylesheet" href="src\/style\.css"\s*\/?>/,
   () => "<style>" + css + "</style>",
 );
 for (const [id, file] of [
@@ -43,7 +43,7 @@ html = html.replace(
   () => "<script>\n(()=>{\n" + js.join("\n") + "\n})();\n</script>",
 );
 const licenses = await Promise.all(
-  ["dm-sans", "instrument-serif", "ibm-plex-mono"].map((s) =>
+  ["dm-sans", "ibm-plex-mono"].map((s) =>
     read("assets/fonts/" + s + "-LICENSE.txt"),
   ),
 );

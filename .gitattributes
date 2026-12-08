@@ -5,3 +5,5 @@ data/benchmark/*.gz binary
 *.png binary
 *.woff2 binary
 *.pdf binary
+*.mp4 binary
+*.webp binary

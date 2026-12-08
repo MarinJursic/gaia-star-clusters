@@ -30,6 +30,7 @@ function sourceDescription(s, i) {
 }
 function selectSource(i) {
   state.selected = i;
+  refreshVisibility();
   $("#source-pop").hidden = i === null;
   if (i !== null) {
     const s = field().stars[i],
@@ -54,14 +55,27 @@ function update() {
     m = fit().metrics;
   estimated = new Set(fit().indices);
   $("#field-title").textContent = f.name;
-  $("#constellation").textContent = f.constellation.toUpperCase();
-  $("#field-meta").innerHTML =
-    (f.alias === f.name ? "2° field radius" : f.alias) +
-    "<b>·</b>" +
+  const other = comparisonGroup();
+  changed = new Set(
+    f.stars.flatMap((_, i) => (estimated.has(i) !== other.has(i) ? [i] : [])),
+  );
+  $("#fields").value = f.key;
+  $("#field-meta").textContent =
+    (state.changes
+      ? number(changed.size) + " changes"
+      : number(m.estimated) + " predicted members") +
+    " · " +
     Math.round(1000 / f.plx) +
-    " pc<b>·</b>" +
-    number(f.stars.length) +
-    " sources";
+    " pc";
+  $("#changes-note").hidden = !state.changes;
+  $("#changes-note").textContent =
+    (state.model === "motion"
+      ? "Compared with Position."
+      : "Compared with Position + motion.") +
+    " Solid stars enter the selected group. Hollow stars leave it.";
+  $$("[data-view]").forEach((b) =>
+    b.setAttribute("aria-pressed", String(b.dataset.view === state.view)),
+  );
   $("#score").textContent = m.f1.toFixed(3);
   $("#split").textContent =
     state.model === "xd"
@@ -80,11 +94,12 @@ function update() {
   $$("[data-plot]").forEach((b) =>
     b.setAttribute("aria-pressed", String(b.dataset.plot === state.plot)),
   );
-  $$(".field-choice").forEach((b, i) =>
-    b.setAttribute("aria-pressed", String(i === state.field)),
-  );
-  $("#rings").setAttribute("aria-pressed", String(state.rings));
-  $("#rings-state").textContent = state.rings ? "rings on" : "rings off";
+  $("#context").checked = state.context;
+  $("#context").disabled = state.changes;
+  $("#vectors").checked = state.vectors;
+  $("#vectors").disabled = state.view === "motion";
+  $("#rings").checked = state.rings;
+  $("#changes").checked = state.changes;
   $("#guides").setAttribute("aria-pressed", String(state.guides));
   selectSource(state.selected);
 }
@@ -129,8 +144,7 @@ function disagree() {
           candidates.length
       ].i,
     );
-  if (matchMedia("(max-width:760px)").matches)
-    $("#source-pop").scrollIntoView({ block: "center" });
+  setSheet(false);
 }
 const urls = {
   paper: "https://doi.org/10.1051/0004-6361/202450901",
@@ -224,7 +238,7 @@ function showNotes(page) {
   } else if (page === "plot") {
     title = "Reading the plots";
     body =
-      "<p>The colour–magnitude diagram plots BP − RP against absolute Gaia G magnitude. Brighter stars are higher. Absolute magnitude uses inverse-parallax distance and observed photometry without extinction correction.</p><p>The proper-motion diagram shows μα* = μα cos δ and μδ in milliarcseconds per year. Each axis initially fits the central 96% with rounded tick limits. The chart reports any off-scale sources and includes the selected source.</p><p>In both plots the light-blue points belong to the estimated group. Hollow rings mark members in the published DR3 list. Select a point to inspect it in both views.</p><h3>Orbiting the field</h3><p>E and N are local east and north. D points away from the Sun. The guide rings lie in the east–depth plane and their radii are in parsecs. Zoom preserves glyph sizes. Use the arrow keys to orbit, + and − to zoom, Home to reset and Enter to inspect a star.</p><p>Distance is 1000 / parallax in mas. The displayed uncertainty is a first-order propagation of formal parallax error. Systematic offsets, binaries and correlated errors can stretch the cloud along the line of sight.</p>";
+      "<p>The colour–magnitude diagram plots BP − RP against absolute Gaia G magnitude. Brighter stars are higher. Absolute magnitude uses inverse-parallax distance and observed photometry without extinction correction.</p><p>The proper-motion diagram shows μα* = μα cos δ and μδ in milliarcseconds per year. Each axis initially fits the central 96% with rounded tick limits. The chart reports any off-scale sources and includes the selected source.</p><p>In both plots the light-blue points belong to the estimated group. Hollow rings mark members in the published DR3 list. Select a point to inspect it in both views.</p><h3>Reading the sky</h3><p>The 3D view opens on the estimated members. Motion vectors show each star’s tangential displacement over 20,000 years at its measured distance, ignoring radial velocity. The proper-motion view puts μα* on the horizontal axis and μδ on the vertical axis, both in mas/yr, centred on the motion group median. The transition links the same star in each view.</p><h3>Orbiting the field</h3><p>The guide rings lie in the plane spanned by local east and the line of sight. Their radii are in parsecs. Zoom preserves glyph sizes. Use the arrow keys to orbit, + and − to zoom, Home to reset and Enter to inspect a star.</p><p>Distance is 1000 / parallax in mas. The displayed uncertainty is a first-order propagation of formal parallax error. Systematic offsets, binaries and correlated errors can stretch the cloud along the line of sight.</p>";
   } else {
     title = "Data & credits";
     body =
@@ -245,7 +259,7 @@ function showNotes(page) {
       ) +
       ". Its probabilistic model follows " +
       link("Bovy, Hogg &amp; Roweis", "https://arxiv.org/abs/0905.2979") +
-      ".</p><p>Original rendering from the measured stars. DM Sans, IBM Plex Mono and Instrument Serif use the SIL Open Font License.</p>";
+      ".</p><p>Original rendering from the measured stars. DM Sans and IBM Plex Mono use the SIL Open Font License.</p>";
   }
   $("#dialog-body").innerHTML =
     '<h2 id="dialog-title">' + title + "</h2>" + body;
@@ -254,6 +268,9 @@ function showNotes(page) {
       dialog.close();
       state.model = "position";
       state.plot = "pm";
+      setSheet(false);
+      state.changes = false;
+      changeView("space");
       chooseField(0);
       const i = field().stars.findIndex((s) => s[ID] === "65242412949567488");
       selectSource(i);
@@ -269,23 +286,29 @@ function showNotes(page) {
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
+function setSheet(open) {
+  $("#measurements").hidden = !open;
+  $("#inspect").setAttribute("aria-expanded", String(open));
+  if (open) $("#dismiss").focus({ preventScroll: true });
+  else $("#inspect").focus({ preventScroll: true });
+  schedule();
+}
 function start() {
-  $("#fields").innerHTML = data.fields
-    .map(
-      (f, i) =>
-        '<button class="field-choice" aria-label="Select ' +
-        f.name +
-        '" aria-pressed="' +
-        (i === 0) +
-        '"><canvas aria-hidden="true"></canvas><span><strong>' +
-        f.name +
-        "</strong><small>" +
-        Math.round(1000 / f.plx) +
-        " pc</small></span></button>",
-    )
-    .join("");
-  $$(".field-choice").forEach((b, i) =>
-    b.addEventListener("click", () => chooseField(i)),
+  $("#fields").replaceChildren(
+    ...data.fields.map((f) => new Option(f.name, f.key)),
+  );
+  $("#fields").onchange = (e) =>
+    chooseField(data.fields.findIndex((f) => f.key === e.target.value));
+  $("#inspect").onclick = () => setSheet($("#measurements").hidden);
+  $("#dismiss").onclick = () => setSheet(false);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !dialog.open && !$("#measurements").hidden) {
+      setSheet(false);
+      e.preventDefault();
+    }
+  });
+  $$("[data-view]").forEach(
+    (b) => (b.onclick = () => changeView(b.dataset.view)),
   );
   $$("[data-model]").forEach((b) =>
     b.addEventListener("click", () => {
@@ -307,10 +330,12 @@ function start() {
     state.guides = !state.guides;
     update();
   };
-  $("#rings").onclick = () => {
-    state.rings = !state.rings;
-    update();
-  };
+  for (const key of ["rings", "context", "changes", "vectors"])
+    $("#" + key).onchange = (e) => {
+      state[key] = e.target.checked;
+      state.selected = null;
+      update();
+    };
   $("#clear").onclick = () => {
     selectSource(null);
     $("#sky").focus({ preventScroll: true });
@@ -318,7 +343,7 @@ function start() {
   $("#ambiguity").onclick = disagree;
   $("#benchmark-link").onclick = () => showNotes("benchmark");
   $("#notes").onclick = () => showNotes("experiment");
-  $("#explore").onclick = () => $("#sky").focus();
+
   $("#credits").onclick = () => showNotes("credits");
   $("#metric-info").onclick = () => showNotes("metrics");
   $("#plot-info").onclick = () => showNotes("plot");
@@ -337,7 +362,6 @@ function start() {
   });
   const resize = () => {
     schedule();
-    $$(".field-choice canvas").forEach((c, i) => thumbnail(c, data.fields[i]));
   };
   const observer = new ResizeObserver(resize);
   observer.observe($("#sky"));

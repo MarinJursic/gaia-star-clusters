@@ -42,7 +42,7 @@ Motion DBSCAN beat both mixtures on mean F1 against the second reference. The fu
 | NGC 7092 | 3,000 | 0.9510 | 136 | 3 | 11 |
 | NGC 752 | 3,000 | 0.9533 | 153 | 6 | 9 |
 
-The secondary reference requires published probability ≥0.5. For NGC 7092 the Hunt & Reffert parent table identifies the cluster as Theia 517 in its list of crossmatches. The acquisition script verifies this alias. All twenty probabilistic fits converged within the frozen iteration limit. [All 48 evaluation comparisons](../research/release-metrics.csv) · [Calibration bins](../data/benchmark/scores.json) · [Fit traces and parameters](../data/benchmark/diagnostics.json)
+The secondary reference requires published probability ≥0.5. For NGC 7092 the Hunt & Reffert parent table identifies the cluster as Theia 517 in its list of crossmatches. The acquisition script verifies this alias. All twenty probabilistic fits converged within the frozen iteration limit. [Calibration bins](../data/benchmark/scores.json) · [Fit traces and parameters](../data/benchmark/diagnostics.json)
 
 ## A disagreement worth inspecting
 
@@ -54,4 +54,4 @@ In NGC 752, Gaia DR3 **342896414954288512** has a parallax of **2.444 ± 0.026 m
 
 **Research summary.** We implemented a probabilistic model of stellar membership, verified its Gaussian-conditioning equations and tested whether star-specific covariance improves catalogue agreement. A matched ablation on six previously unused fields found slightly lower mean F1 against one reference and slightly higher mean F1 against another. Both references draw on Gaia, and neither supplies independent physical truth.
 
-The application is a self-initiated research demonstration. The original software, third-party measurements, reference flags and fonts have distinct reuse terms. [Attribution and reuse](../README.md#attribution-and-reuse)
+The application is a self-initiated research demonstration. The original software, third-party measurements, reference flags and fonts have distinct reuse terms. [Attribution and reuse](../README.md#sources-and-attribution)
