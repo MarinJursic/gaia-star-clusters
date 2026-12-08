@@ -1,0 +1,25 @@
+name: Attach verified release assets
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          persist-credentials: false
+      - name: Verify the three downloadable artifacts
+        working-directory: outputs
+        run: sha256sum --check SHA256SUMS.txt
+      - name: Attach the checked files to this release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        working-directory: outputs
+        run: gh release upload "$RELEASE_TAG" Star-Cluster-Explorer.html Research-brief.pdf Benchmark.png SHA256SUMS.txt --repo "$GITHUB_REPOSITORY"

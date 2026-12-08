@@ -21,6 +21,5 @@ jobs:
       - run: python analysis/benchmark.py
       - run: python analysis/verify_release.py
       - run: npm test
-      - run: npx playwright-core install --with-deps chromium
       - name: Test the standalone viewer offline
-        run: CHROME_PATH="$(node -e 'console.log(require("playwright-core").chromium.executablePath())')" npm run test:browser
+        run: CHROME_PATH="$(command -v google-chrome)" npm run test:browser
