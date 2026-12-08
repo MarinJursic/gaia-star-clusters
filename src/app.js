@@ -20,7 +20,12 @@ function sourceDescription(s, i) {
   return (
     (estimated.has(i) ? "In estimated group" : "Outside estimated group") +
     " · " +
-    (s[REF] ? "Catalogued member" : "Unlisted in reference")
+    (s[REF] ? "Catalogued member" : "Unlisted in reference") +
+    (state.model === "xd"
+      ? " · Model probability " +
+        (100 * fit().probabilities[i]).toFixed(1) +
+        "%"
+      : "")
   );
 }
 function selectSource(i) {
@@ -59,7 +64,11 @@ function update() {
     " sources";
   $("#score").textContent = m.f1.toFixed(3);
   $("#split").textContent =
-    f.split === "tuning" ? "Tuning field" : "Held-out field";
+    state.model === "xd"
+      ? "Context field"
+      : f.split === "tuning"
+        ? "Tuning field"
+        : "Held-out field";
   $("#recovered").textContent =
     number(m.recovered) + " / " + number(m.reference);
   $("#extra").textContent = number(m.extra);
@@ -188,7 +197,10 @@ function showNotes(page) {
       '<h3>A nearby field star</h3><p>Gaia DR3 65242412949567488 lies 1.70 pc from the Pleiades field origin. Its μα* is −52.37 mas/yr. The catalogued members have a median of +19.87 mas/yr. The spatial model includes this source and the motion model excludes it.</p><button class="text-btn" id="locate-example">Locate this star ↗</button>' +
       "<h3>What the comparison measures</h3><p>Agreement is conditional on a 2° cone, a parallax window of ±35% around each catalogue centre, G ≤ 18.5 mag, RUWE &lt; 1.4, at least ten visibility periods and parallax signal-to-noise ≥ 10. Only sources with measured colour and proper motion enter. The reference also used Gaia astrometry. Two held-out fields cannot establish general performance.</p><p>" +
       link("Published DR3 membership catalogue", urls.catalogue) +
-      "</p>";
+      '</p><button class="text-btn" id="to-benchmark">Open the six-field uncertainty benchmark ↗</button>';
+  } else if (page === "benchmark") {
+    title = "Does uncertainty help?";
+    body = benchmarkPanel();
   } else if (page === "metrics") {
     title = "Membership agreement";
     body =
@@ -204,7 +216,11 @@ function showNotes(page) {
       (100 * m.precision).toFixed(1) +
       "% of the estimated group. Recall is " +
       (100 * m.recall).toFixed(1) +
-      "% of the reference. F1 is their harmonic mean, 2 × recovered / (estimated + reference).</p><p>An extra estimate is absent from the reference list. A missed member appears only in the reference. Neither label establishes physical membership.</p>";
+      "% of the reference. F1 is their harmonic mean, 2 × recovered / (estimated + reference).</p>" +
+      (state.model === "xd"
+        ? "<p>The probabilistic group includes stars whose target-component probability is at least 0.5. The mixture uses parallax and both proper motions with each star’s Gaia measurement covariance. This field provides context for the separate six-field benchmark.</p>"
+        : "") +
+      "<p>An extra estimate is absent from the reference list. A missed member appears only in the reference. Neither label establishes physical membership.</p>";
   } else if (page === "plot") {
     title = "Reading the plots";
     body =
@@ -222,7 +238,14 @@ function showNotes(page) {
       link("VizieR tables", urls.catalogue) +
       " · " +
       link("Article licence", urls.by) +
-      "</p><p>Original rendering from the measured stars. DM Sans, IBM Plex Mono and Instrument Serif use the SIL Open Font License.</p>";
+      "</p><p>The six-field benchmark also uses membership flags derived from " +
+      link(
+        "Hunt &amp; Reffert (2024), CDS/VizieR",
+        "https://doi.org/10.26093/cds/vizier.36860042",
+      ) +
+      ". Its probabilistic model follows " +
+      link("Bovy, Hogg &amp; Roweis", "https://arxiv.org/abs/0905.2979") +
+      ".</p><p>Original rendering from the measured stars. DM Sans, IBM Plex Mono and Instrument Serif use the SIL Open Font License.</p>";
   }
   $("#dialog-body").innerHTML =
     '<h2 id="dialog-title">' + title + "</h2>" + body;
@@ -237,7 +260,14 @@ function showNotes(page) {
       $("#sky").focus({ preventScroll: true });
       $("#sky").scrollIntoView({ block: "nearest" });
     };
-  dialog.showModal();
+  if (page === "experiment")
+    $("#to-benchmark").onclick = () => showNotes("benchmark");
+  if (page === "benchmark") {
+    $("#reference-choice").onchange = renderBenchmark;
+    renderBenchmark();
+  }
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
 }
 function start() {
   $("#fields").innerHTML = data.fields
@@ -286,6 +316,7 @@ function start() {
     $("#sky").focus({ preventScroll: true });
   };
   $("#ambiguity").onclick = disagree;
+  $("#benchmark-link").onclick = () => showNotes("benchmark");
   $("#notes").onclick = () => showNotes("experiment");
   $("#explore").onclick = () => $("#sky").focus();
   $("#credits").onclick = () => showNotes("credits");

@@ -30,7 +30,7 @@ def query(field):
 def fetch(base, parameters):
     url = base + "?" + urlencode(parameters)
     # System curl uses the platform CA store. No credentials or raw files.
-    return subprocess.check_output(["curl", "--fail", "--silent", "--show-error",
+    return subprocess.check_output(["curl", "--compressed", "--fail", "--silent", "--show-error",
                                     "--location", "--max-time", "90", "--retry", "2", url],
                                    text=True)
 

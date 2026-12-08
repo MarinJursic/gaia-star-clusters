@@ -1000,3 +1000,54 @@ dialog td:first-child {
     font-size: 16px;
   }
 }
+.benchmark-label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 15px 0 5px;
+}
+#reference-choice {
+  font: inherit;
+  max-width: 100%;
+  color: var(--ink);
+  background: #192532;
+  border: 1px solid #536474;
+  border-radius: 4px;
+  padding: 6px 9px;
+}
+.benchmark-outcome {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 15px 0;
+}
+.benchmark-outcome strong {
+  font: 46px/1 var(--serif);
+  color: var(--accent);
+}
+.benchmark-outcome span {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+#benchmark-detail caption {
+  text-align: left;
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+#benchmark-detail th[scope="row"] {
+  color: var(--ink);
+}
+@media (max-width: 420px) {
+  #dialog:has(#reference-choice) {
+    padding: 18px 12px;
+  }
+  #benchmark-detail td,
+  #benchmark-detail th {
+    font-size: 10px;
+    padding: 7px 2px;
+  }
+  .seg button {
+    padding: 8px 2px;
+  }
+}

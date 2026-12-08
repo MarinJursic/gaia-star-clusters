@@ -22,6 +22,8 @@ html = html.replace(
 for (const [id, file] of [
   ["observations", "sample"],
   ["experiment", "results"],
+  ["posteriors", "posteriors"],
+  ["benchmark-scores", "benchmark/scores"],
 ]) {
   const json = JSON.stringify(
     JSON.parse(await read("data/" + file + ".json")),
@@ -32,7 +34,9 @@ for (const [id, file] of [
   );
 }
 const js = await Promise.all(
-  ["model", "sky", "chart", "app"].map((s) => read("src/" + s + ".js")),
+  ["model", "sky", "chart", "benchmark", "app"].map((s) =>
+    read("src/" + s + ".js"),
+  ),
 );
 html = html.replace(
   "<!-- viewer scripts -->",

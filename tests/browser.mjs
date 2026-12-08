@@ -17,6 +17,12 @@ const fields = JSON.parse(
 const results = JSON.parse(
   await readFile(path.join(root, "data/results.json")),
 );
+const posteriorFits = JSON.parse(
+  await readFile(path.join(root, "data/posteriors.json")),
+);
+const benchmark = JSON.parse(
+  await readFile(path.join(root, "data/benchmark/scores.json")),
+);
 const snapshot = process.argv.includes("--capture");
 const browser = await chromium.launch(
   process.env.CHROME_PATH
@@ -71,9 +77,11 @@ try {
   await capture("01-Pleiades");
   for (const [idx, f] of fields.entries()) {
     await button("Select " + f.name).click();
-    for (const mode of ["position", "motion"]) {
+    for (const mode of ["position", "motion", "xd"]) {
       await page.locator('[data-model="' + mode + '"]').click();
-      const m = results.fields[f.key][mode].metrics;
+      const m = (
+        mode === "xd" ? posteriorFits[f.key] : results.fields[f.key][mode]
+      ).metrics;
       assert.equal(await element("score").innerText(), m.f1.toFixed(3));
       assert.equal(
         await element("recovered").innerText(),
@@ -83,7 +91,11 @@ try {
       assert.equal(await element("missed").innerText(), String(m.missed));
       assert.equal(
         await element("split").innerText(),
-        f.split === "tuning" ? "Tuning field" : "Held-out field",
+        mode === "xd"
+          ? "Context field"
+          : f.split === "tuning"
+            ? "Tuning field"
+            : "Held-out field",
       );
     }
     assert.equal(
@@ -91,6 +103,24 @@ try {
       "true",
     );
   }
+  await element("ambiguity").click();
+  assert.match(
+    await element("source-membership").innerText(),
+    /Model probability/,
+  );
+  await element("benchmark-link").click();
+  for (const ref of ["alfonso", "huntReffert"]) {
+    await element("reference-choice").selectOption(ref);
+    const rows = page.locator("#benchmark-detail tbody tr");
+    assert.equal(await rows.count(), 6);
+    const first = benchmark.fields.ic2391.scores[ref];
+    assert.equal(
+      await rows.first().locator("td").nth(2).innerText(),
+      first.xd.f1.toFixed(3),
+    );
+  }
+  await page.keyboard.press("Escape");
+  await page.locator('[data-model="motion"]').click();
   await button("Select Pleiades").click();
   await waitPaint();
   const original = await imageHash(),
@@ -207,7 +237,7 @@ try {
   assert.equal(requests.length, 0);
   assert.deepEqual(errors, []);
   console.log(
-    "Passed offline file, eight metric states, camera drag/keys/zoom/reset, source picking, catalogue overlays, linked charts, dialogs and six viewport sizes.",
+    "Passed offline file, twelve metric states, two benchmark references, camera drag/keys/zoom/reset, source picking, catalogue overlays, linked charts, dialogs and six viewport sizes.",
   );
 } finally {
   await browser.close();

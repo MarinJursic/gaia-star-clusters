@@ -1,0 +1,3 @@
+d7ea9b4bf8845c0e919ed57c5a7833462354f9f0cda7d7ed6581c64212509797  Star-Cluster-Explorer.html
+ff14596e3100c58c7c7fb0ac29b8adb4bd6fafdb79366dc56dd5f3db47dcc5ae  Research-brief.pdf
+13c9079a162c8c30c8bb1bd16c3d8ba61d55527e42147f9b2a121ef019f39eb3  Benchmark.png

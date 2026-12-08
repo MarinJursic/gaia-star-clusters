@@ -33,7 +33,7 @@
       </div>
       <aside class="inspector" aria-label="Analysis of the selected field">
         <div class="inspector-title"><span data-icon="sliders"></span><h2>Field analysis</h2></div>
-        <section class="group-block"><h3 id="grouping" tabindex="-1">Grouping model</h3><div class="seg" role="group" aria-labelledby="grouping"><button data-model="position" aria-pressed="false">Position</button><button data-model="motion" aria-pressed="true">Position + motion</button></div>
+        <section class="group-block"><h3 id="grouping" tabindex="-1">Grouping model</h3><div class="seg" role="group" aria-labelledby="grouping"><button data-model="position" aria-pressed="false">Position</button><button data-model="motion" aria-pressed="true">Position + motion</button><button data-model="xd" aria-pressed="false" title="Gaussian mixture with per-star measurement covariance">Probabilistic</button></div>
           <div class="legend"><span><i class="dot est"></i>Estimated group</span><span><i class="dot field"></i>Other source</span><button id="rings" aria-pressed="false" title="Show or hide rings for published members"><i class="dot ring"></i>Catalogued members <span id="rings-state"></span></button></div>
         </section>
         <section class="agreement"><h3>Membership agreement <button class="info" id="metric-info" aria-label="How membership agreement is measured" data-icon="info"></button></h3>
@@ -48,11 +48,13 @@
       </aside>
     </section>
   </main>
-  <footer><span><i class="status-point"></i> ESA / Gaia / DPAC</span><button id="credits">Data &amp; credits <span aria-hidden="true">↗</span></button></footer>
+  <footer><span><i class="status-point"></i> ESA / Gaia / DPAC</span><button id="benchmark-link">Research benchmark ↗</button><button id="credits">Data &amp; credits <span aria-hidden="true">↗</span></button></footer>
   <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-top"><span class="eyebrow">STAR CLUSTER EXPLORER</span><button id="close" aria-label="Close dialog" data-icon="close"></button></div><div id="dialog-body"></div></dialog>
   <div id="announcement" role="status" class="sr"></div>
   <noscript>This interactive atlas requires JavaScript. The experiment is documented in the project README.</noscript>
   <script type="application/json" id="observations"></script>
   <script type="application/json" id="experiment"></script>
+  <script type="application/json" id="posteriors"></script>
+  <script type="application/json" id="benchmark-scores"></script>
   <!-- viewer scripts -->
 </body></html>

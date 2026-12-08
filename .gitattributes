@@ -1,0 +1,7 @@
+outputs/Star-Cluster-Explorer.html linguist-generated=true
+data/*.json linguist-generated=true
+data/benchmark/*.json linguist-generated=true
+data/benchmark/*.gz binary
+*.png binary
+*.woff2 binary
+*.pdf binary

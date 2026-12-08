@@ -13,6 +13,12 @@ const data = JSON.parse(document.querySelector("#observations").textContent);
 const experiment = JSON.parse(
   document.querySelector("#experiment").textContent,
 );
+const posteriorFits = JSON.parse(
+  document.querySelector("#posteriors").textContent,
+);
+const benchmark = JSON.parse(
+  document.querySelector("#benchmark-scores").textContent,
+);
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const state = {
@@ -31,7 +37,10 @@ let estimated = new Set(),
   chartPoints = [],
   scheduled = false;
 const field = () => data.fields[state.field];
-const fit = () => experiment.fields[field().key][state.model];
+const fit = () =>
+  state.model === "xd"
+    ? posteriorFits[field().key]
+    : experiment.fields[field().key][state.model];
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const number = (value) => value.toLocaleString("en-US");
 const distance = (f, s) =>
