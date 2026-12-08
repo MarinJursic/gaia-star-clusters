@@ -10,4 +10,4 @@
 ## 1.0.0 · 8 December 2026
 
 - Introduced four orbitable DR3 fields, linked diagnostic plots, spatial and motion DBSCAN models, a validated catalogue-ID join, an offline cache and browser tests.
-- The [original release revision](https://github.com/MarinJursic/star-cluster-explorer/commit/9efcd5a5a9100838eb8c6304f7815c90d78837fb) reproduces the [four-field results](outputs/Field-report.md).
+- The [original release revision](https://github.com/MarinJursic/gaia-star-clusters/commit/9efcd5a5a9100838eb8c6304f7815c90d78837fb) reproduces the [four-field results](outputs/Field-report.md).

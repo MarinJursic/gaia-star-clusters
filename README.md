@@ -2,7 +2,7 @@
 
 Orbit four nearby Gaia DR3 star fields and inspect how a star's position, proper motion and measurement errors affect estimated cluster membership. The offline viewer links each selected star to its catalogue identity, photometry, motion and model result.
 
-[Download the v2.0.0 viewer](https://github.com/MarinJursic/star-cluster-explorer/releases/download/v2.0.0/Star-Cluster-Explorer.html) · [Download the two-page brief](outputs/Research-brief.pdf) · [Read the full results](outputs/Research-brief.md) · [Inspect the equations](research/methods.md) · [Reproduce the results](#reproduce-the-analysis)
+[Download the v2.0.0 viewer](https://github.com/MarinJursic/gaia-star-clusters/releases/download/v2.0.0/Star-Cluster-Explorer.html) · [Download the two-page brief](outputs/Research-brief.pdf) · [Read the full results](outputs/Research-brief.md) · [Inspect the equations](research/methods.md) · [Reproduce the results](#reproduce-the-analysis)
 
 **Research finding.** Across six new fields (14,224 stars), adding measurement covariance changed mean F1 from **0.9716 to 0.9671** against Alfonso et al. and from **0.8882 to 0.8906** against Hunt & Reffert. The zero-error control shares the same features, initialization and threshold. Both references use Gaia. [Frozen protocol](research/protocol.md) · [All 48 comparisons](research/release-metrics.csv)
 
@@ -79,7 +79,7 @@ Browser tests use local Google Chrome through Playwright Core. Set `CHROME_PATH`
 
 | Review question | Evidence |
 |---|---|
-| What was decided before testing? | [Protocol commit](https://github.com/MarinJursic/star-cluster-explorer/commit/5b2745cc5b9c94c876ed4f2394332bd9d1485306) |
+| What was decided before testing? | [Protocol commit](https://github.com/MarinJursic/gaia-star-clusters/commit/5b2745cc5b9c94c876ed4f2394332bd9d1485306) |
 | What did the models optimize? | [Mathematical methods](research/methods.md), [EM implementation](analysis/deconvolution.py) |
 | Which stars and cuts were used? | [Archive queries, counts, checksums and schemas](data/benchmark/manifest.json) |
 | Which conclusions depend on the catalogue? | [Research brief and failure examples](outputs/Research-brief.md), [paired field and calibration figure](outputs/Benchmark.png) |
