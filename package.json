@@ -1,6 +1,6 @@
 {
   "name": "star-cluster-explorer",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,8 @@
     "build": "node scripts/build.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/browser.mjs",
-    "record": "node scripts/record.mjs"
+    "record": "node scripts/record.mjs",
+    "record:walkthrough": "node scripts/record-walkthrough.mjs"
   },
   "engines": {
     "node": ">=22"

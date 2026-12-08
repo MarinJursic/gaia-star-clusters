@@ -22,4 +22,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         working-directory: outputs
-        run: gh release upload "$RELEASE_TAG" Star-Cluster-Explorer.html Research-brief.pdf Benchmark.png Cluster-motion.mp4 SHA256SUMS.txt --repo "$GITHUB_REPOSITORY"
+        run: gh release upload "$RELEASE_TAG" Star-Cluster-Explorer.html Research-brief.pdf Benchmark.png Cluster-motion.mp4 Membership-walkthrough.mp4 Membership-walkthrough.webp SHA256SUMS.txt --repo "$GITHUB_REPOSITORY"

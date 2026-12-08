@@ -8,4 +8,4 @@
 
 Reproduce the v2 experiment with `python analysis/benchmark.py`, then `python analysis/verify_release.py`. Refresh the ten covariance cones with `python analysis/acquire_benchmark.py`. Preserve the frozen protocol and version any subsequent benchmark changes. Rebuild the research figure with `python analysis/plot_benchmark.py` using the plotting requirements.
 
-Use `npm run record` for the text-free README film and animated preview. Keep UI labels outside the recorded sky canvas and preserve the original catalogue units.
+Use `npm run record:walkthrough` to capture the narrated membership example. It verifies the source ID and both catalogue counts. Use `npm run record` for the separate text-free film and animated preview. Keep UI labels outside the recorded sky canvas and preserve the original catalogue units.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.1 · 8 December 2026
+
+- Added a narrated 28-second walkthrough that follows one Pleiades candidate through both predictions and checks the published member counts.
+
 ## 2.1.0 · 8 December 2026
 
 - Open directly on the predicted members. Orbit the cluster or follow the same stars into the proper-motion plane.
