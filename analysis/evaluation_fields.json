@@ -1,0 +1,50 @@
+[
+  {
+    "key": "ic2391",
+    "name": "IC 2391",
+    "catalogue": "IC_2391",
+    "ra": 130.30136,
+    "dec": -53.02287,
+    "plx": 6.59196
+  },
+  {
+    "key": "melotte20",
+    "name": "Melotte 20",
+    "catalogue": "Melotte_20",
+    "ra": 51.76159,
+    "dec": 48.90405,
+    "plx": 5.70166
+  },
+  {
+    "key": "ngc2516",
+    "name": "NGC 2516",
+    "catalogue": "NGC_2516",
+    "ra": 119.50711,
+    "dec": -60.7709,
+    "plx": 2.40246
+  },
+  {
+    "key": "ngc6475",
+    "name": "NGC 6475",
+    "catalogue": "NGC_6475",
+    "ra": 268.47711,
+    "dec": -34.81032,
+    "plx": 3.53927
+  },
+  {
+    "key": "ngc7092",
+    "name": "NGC 7092",
+    "catalogue": "NGC_7092",
+    "ra": 322.33757,
+    "dec": 48.02428,
+    "plx": 3.31241
+  },
+  {
+    "key": "ngc752",
+    "name": "NGC 752",
+    "catalogue": "NGC_752",
+    "ra": 29.22967,
+    "dec": 37.78699,
+    "plx": 2.23355
+  }
+]
