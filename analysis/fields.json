@@ -1,0 +1,6 @@
+[
+  {"key":"pleiades","name":"Pleiades","alias":"Messier 45","constellation":"Taurus","catalogue":"Melotte_22","split":"held-out","ra":56.60768,"dec":24.10245,"plx":7.32161},
+  {"key":"praesepe","name":"Praesepe","alias":"Messier 44","constellation":"Cancer","catalogue":"NGC_2632","split":"tuning","ra":129.97377,"dec":19.62135,"plx":5.36792},
+  {"key":"blanco","name":"Blanco 1","alias":"Blanco 1","constellation":"Sculptor","catalogue":"Blanco_1","split":"tuning","ra":1.35601,"dec":-29.92199,"plx":4.18895},
+  {"key":"ic2602","name":"IC 2602","alias":"Caldwell 102","constellation":"Carina","catalogue":"IC_2602","split":"held-out","ra":160.93942,"dec":-64.40172,"plx":6.57531}
+]

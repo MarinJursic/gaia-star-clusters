@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090e16"><meta name="page-type" content="software"><meta name="site-kind" content="software">
+  <title>Star Cluster Explorer · Gaia DR3</title>
+  <meta name="description" content="Orbit four nearby star clusters and compare position and proper-motion estimates against published Gaia DR3 memberships.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23090e16'/%3E%3Cpath d='m16 3 2.8 10.2L29 16l-10.2 2.8L16 29l-2.8-10.2L3 16l10.2-2.8z' fill='%239bd1ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+  <a class="skip" href="#grouping">Skip to grouping controls</a>
+  <header class="mast">
+    <div class="brand"><svg class="brandmark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="13" stroke="currentColor" stroke-width=".8" stroke-dasharray="14 5"/><path d="M20 1 22.8 16.8 39 20 22.8 23.2 20 39 17.2 23.2 1 20 17.2 16.8Z" fill="currentColor"/><circle cx="20" cy="20" r="2" fill="#14191f"/></svg><span>Star Cluster Explorer</span></div>
+    <nav aria-label="Workspace"><button id="explore" class="nav-active" aria-current="page">Explorer</button><button id="notes">Experiment</button></nav>
+    <a class="release" href="https://gea.esac.esa.int/archive/" target="_blank" rel="noreferrer"><i></i> Gaia DR3 <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <section class="atlas" aria-label="Cluster explorer">
+      <div class="field-column">
+        <section class="stage" aria-labelledby="field-title">
+          <canvas id="sky" tabindex="0" aria-label="Orbitable 3D field. Arrow keys rotate, plus and minus zoom, Home resets, and Enter selects a source."></canvas>
+          <div class="field-heading" data-enter><div class="eyebrow"><span class="line"></span><span id="constellation"></span> <b>/</b> OPEN CLUSTER</div><h1 id="field-title"></h1><p id="field-meta"></p></div>
+          <div class="view-label"><span data-icon="cube"></span> 3D spatial view</div>
+          <div id="source-pop" hidden><div class="source-top"><span class="eyebrow">SELECTED SOURCE</span><button aria-label="Clear selected source" id="clear" data-icon="close"></button></div><strong id="source-id"></strong><p id="source-values"></p><p id="source-motion"></p><p id="source-membership"></p></div>
+          <div class="sky-tools" aria-label="Camera controls">
+            <button id="zoom-in" data-icon="plus" aria-label="Zoom in" title="Zoom in (+)"></button><button id="zoom-out" data-icon="minus" aria-label="Zoom out" title="Zoom out (−)"></button><button id="reset" data-icon="reset" aria-label="Reset camera" title="Reset camera (Home)"></button>
+            <button id="guides" data-icon="orbit" aria-label="Coordinate guides" aria-pressed="true" title="Show or hide coordinate guides"></button>
+          </div>
+          <div class="stage-bottom"><div class="orbit-tip"><span data-icon="drag"></span><span>Drag to orbit</span><b>·</b><span>Tap a star to inspect</span></div><span class="scale" id="scale"></span></div>
+        </section>
+        <section class="field-strip" aria-label="Select a cluster"><div class="strip-heading"><h2>Cluster fields</h2><span>2° CONE RADIUS</span></div><div id="fields"></div></section>
+      </div>
+      <aside class="inspector" aria-label="Analysis of the selected field">
+        <div class="inspector-title"><span data-icon="sliders"></span><h2>Field analysis</h2></div>
+        <section class="group-block"><h3 id="grouping" tabindex="-1">Grouping model</h3><div class="seg" role="group" aria-labelledby="grouping"><button data-model="position" aria-pressed="false">Position</button><button data-model="motion" aria-pressed="true">Position + motion</button></div>
+          <div class="legend"><span><i class="dot est"></i>Estimated group</span><span><i class="dot field"></i>Other source</span><button id="rings" aria-pressed="false" title="Show or hide rings for published members"><i class="dot ring"></i>Catalogued members <span id="rings-state"></span></button></div>
+        </section>
+        <section class="agreement"><h3>Membership agreement <button class="info" id="metric-info" aria-label="How membership agreement is measured" data-icon="info"></button></h3>
+          <div class="scoreline"><span id="score"></span><span class="score-unit">F1 score</span><span class="split" id="split"></span></div>
+          <div class="metric-rows"><div><span>Recovered members</span><strong id="recovered"></strong></div><div><span>Extra estimates</span><strong id="extra"></strong></div><div><span>Missed members</span><strong id="missed"></strong></div></div>
+          <button id="ambiguity" class="text-btn">Inspect a disagreement <span aria-hidden="true">↗</span></button>
+        </section>
+        <section class="diag"><div class="diag-heading"><h3 id="diag-title">Diagnostic plot</h3><button class="info" id="plot-info" aria-label="Chart definitions" data-icon="info"></button></div>
+          <div class="tabs" role="group" aria-label="Diagnostic view"><button data-plot="cmd" aria-pressed="true">Colour–magnitude</button><button data-plot="pm" aria-pressed="false">Proper motion</button></div>
+          <canvas id="plot" tabindex="0" aria-label="Diagnostic scatter plot. Click a star or press Enter to inspect a source."></canvas><p id="plot-range"></p>
+        </section>
+      </aside>
+    </section>
+  </main>
+  <footer><span><i class="status-point"></i> ESA / Gaia / DPAC</span><button id="credits">Data &amp; credits <span aria-hidden="true">↗</span></button></footer>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-top"><span class="eyebrow">STAR CLUSTER EXPLORER</span><button id="close" aria-label="Close dialog" data-icon="close"></button></div><div id="dialog-body"></div></dialog>
+  <div id="announcement" role="status" class="sr"></div>
+  <noscript>This interactive atlas requires JavaScript. The experiment is documented in the project README.</noscript>
+  <script type="application/json" id="observations"></script>
+  <script type="application/json" id="experiment"></script>
+  <!-- viewer scripts -->
+</body></html>
