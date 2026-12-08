@@ -8,7 +8,7 @@ https://github.com/user-attachments/assets/25be5416-5617-4bca-9da8-4ae313a24c30
 
 The star in the video sits near the center of the Pleiades. The first model includes it. But the star drifts west while the listed cluster members drift east. When we include motion, the model leaves it out. Across this field, it also recovers **35 more stars** on the published list.
 
-**Use it to check a candidate.** Pick a star, switch the model, then open **Measurements** to compare the prediction with a published list. A disagreement gives an astronomy student or researcher a specific star to investigate. A confident membership claim needs independent evidence. The viewer includes 5,257 stars across the Pleiades, Praesepe, Blanco 1 and IC 2602.
+**Why check membership?** To estimate a cluster’s age, astronomers compare the colours and brightnesses of its stars. First they need to decide which stars to count. In this viewer, pick a star, switch models, then open **Measurements** to see whether the published list agrees. A disagreement gives you a specific star to investigate. [How the catalogue authors used their member lists](https://doi.org/10.1051/0004-6361/202450901)
 
 [Open the offline viewer](https://github.com/MarinJursic/gaia-star-clusters/releases/download/v2.1.1/Star-Cluster-Explorer.html) · [Download the walkthrough](https://github.com/MarinJursic/gaia-star-clusters/releases/download/v2.1.1/Membership-walkthrough.mp4) · [Silent star-field film](https://github.com/MarinJursic/gaia-star-clusters/releases/download/v2.1.1/Cluster-motion.mp4)
 
@@ -21,7 +21,7 @@ The star in the video sits near the center of the Pleiades. The first model incl
 | Pleiades | 770 | 723 | 758 | 121 → 59 |
 | IC 2602 | 263 | 230 | 256 | 80 → 12 |
 
-Praesepe and Blanco 1 were used to choose the model settings. On the two held-out clusters, mean F1 rose from **0.849 to 0.960**. F1 balances how many listed stars a model recovers with how many of its predictions appear in the catalogue. The two models were tuned separately. Keeping the original spatial scale and adding motion gave **0.894**. [Four-field study](outputs/Field-report.md)
+The viewer includes 5,257 stars across four fields. Praesepe and Blanco 1 were used to choose the model settings. On the two held-out clusters, mean F1 rose from **0.849 to 0.960**. F1 balances how many listed stars a model recovers with how many of its predictions appear in the catalogue. The two models were tuned separately. Keeping the original spatial scale and adding motion gave **0.894**. [Four-field study](outputs/Field-report.md)
 
 **Accounting for each star’s measurement error gave mixed results.** A second experiment used six previously unused fields with 14,224 stars. The two Gaussian mixtures used the same inputs, starting groups and membership threshold. The only difference was whether they used Gaia’s reported measurement errors.
 
